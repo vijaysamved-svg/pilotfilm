@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pilotfilm": {
+      "command": "target/release/pilotfilm-cli",
+      "args": ["mcp", "--bridge", "127.0.0.1:9886"]
+    },
+    "pilotfilm-headless": {
+      "command": "target/release/pilotfilm-cli",
+      "args": ["mcp", "--demo"]
+    }
+  }
+}

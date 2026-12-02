@@ -1,0 +1,18 @@
+[package]
+name = "pilotfilm-captions"
+description = "PilotFilm captions: SRT, WebVTT, SCC, MCC, EBU STL and TTML/IMSC1/DFXP import/export, caption layout and burn-in rasterisation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotfilm-time = { workspace = true }
+pilotfilm-color = { workspace = true }
+pilotfilm-project = { workspace = true }
+pilotfilm-text = { workspace = true }
+craft-captions = { workspace = true }
+

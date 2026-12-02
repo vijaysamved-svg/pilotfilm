@@ -1,0 +1,11 @@
+kind = "app"
+categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+icon = "assets/app-icon/hicolor/256x256/apps/com.deskpilot.pilotfilm.png"
+
+[linux.x86_64]
+asset = "pilotfilm-{version}-linux-x86_64.tar.gz"
+exec = "pilotfilm-{version}-linux-x86_64/bin/pilotfilm"
+
+[linux.aarch64]
+asset = "pilotfilm-{version}-linux-aarch64.tar.gz"
+exec = "pilotfilm-{version}-linux-aarch64/bin/pilotfilm"

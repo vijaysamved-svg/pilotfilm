@@ -1,0 +1,33 @@
+[package]
+name = "pilotfilm-gpu"
+description = "wgpu compositor: YUV/RGB layer sampling, linear-light premultiplied compositing in WGSL"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotfilm-color = { workspace = true }
+pilotfilm-frame = { workspace = true }
+pilotfilm-geom = { workspace = true }
+pilotfilm-project = { workspace = true }
+pilotfilm-render = { workspace = true }
+pilotfilm-time = { workspace = true }
+wgpu = { version = "30", default-features = false, features = ["wgsl"] }
+bytemuck = "1"
+log = { workspace = true }
+pollster = "1"
+tempfile = "3"
+rayon = { workspace = true }
+
+[dev-dependencies]
+pollster = "1"
+tempfile = "3"
+pilotfilm-export = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png"] }
+wgpu = { version = "30", features = ["wgsl", "metal", "vulkan", "dx12", "gles"] }
+pilotfilm-media = { workspace = true }
+pilotfilm-time = { workspace = true }

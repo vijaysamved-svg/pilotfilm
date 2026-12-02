@@ -1,0 +1,37 @@
+[package]
+name = "pilotfilm-cli"
+description = "PilotFilm headless CLI and MCP server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "pilotfilm-cli"
+path = "src/main.rs"
+
+[features]
+default = []
+# Speech-to-text (Text panel ▸ Transcribe) with Whisper on the CPU, and model downloads.
+whisper = ["pilotfilm-engine/whisper", "pilotfilm-engine/speech-download"]
+
+[dependencies]
+pilotfilm-engine = { workspace = true }
+pilotfilm-export = { workspace = true }
+pilotfilm-project = { workspace = true }
+pilotfilm-render = { workspace = true }
+pilotfilm-time = { workspace = true }
+pilotfilm-gpu = { workspace = true }
+pilotfilm-media = { workspace = true }
+pilotfilm-codecs = { workspace = true }
+pilotfilm-platform = { workspace = true }
+craft-media = { workspace = true, features = ["mpegts", "mxf", "ogg"] }
+pilotfilm-automation = { workspace = true }
+serde_json = { workspace = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[dev-dependencies]
+pilotfilm-testkit = { workspace = true }
+tempfile = "3"

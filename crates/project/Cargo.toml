@@ -1,0 +1,23 @@
+[package]
+name = "pilotfilm-project"
+description = "PilotFilm document model: projects, bins, clips, sequences, tracks, effects, keyframes, markers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotfilm-time = { workspace = true }
+pilotfilm-geom = { workspace = true }
+pilotfilm-color = { workspace = true }
+pilotfilm-media = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

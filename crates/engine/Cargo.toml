@@ -1,0 +1,57 @@
+[package]
+name = "pilotfilm-engine"
+description = "PilotFilm engine façade: session, command registry, history, media pool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Speech-to-text with Whisper (candle, CPU). Off by default and in wasm builds.
+whisper = ["pilotfilm-speech/whisper"]
+# Speech-model downloads over HTTPS.
+speech-download = ["pilotfilm-speech/download"]
+# Natural voices for Text to Speech: Kokoro-82M on candle (CPU) and their download.
+neural-voices = ["pilotfilm-tts/kokoro", "speech-download"]
+
+[dependencies]
+pilotfilm-time = { workspace = true }
+pilotfilm-geom = { workspace = true }
+pilotfilm-color = { workspace = true }
+pilotfilm-frame = { workspace = true }
+pilotfilm-media = { workspace = true }
+craft-media = { workspace = true, features = ["mxf"] }
+pilotfilm-codecs = { workspace = true }
+pilotfilm-project = { workspace = true }
+pilotfilm-edit = { workspace = true }
+pilotfilm-render = { workspace = true }
+pilotfilm-scopes = { workspace = true }
+pilotfilm-text = { workspace = true }
+pilotfilm-audio-dsp = { workspace = true }
+pilotfilm-export = { workspace = true }
+pilotfilm-format = { workspace = true }
+pilotfilm-interchange = { workspace = true }
+pilotfilm-captions = { workspace = true }
+pilotfilm-speech = { workspace = true }
+pilotfilm-tts = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+roxmltree = { workspace = true }
+chrono = { workspace = true }
+craft-docpath = { workspace = true }
+web-time = "1"
+image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+
+[dev-dependencies]
+pilotfilm-testkit = { workspace = true }
+tempfile = "3"
+pilotfilm-audio-dsp = { workspace = true, features = ["test-util"] }
+rayon = { workspace = true }
+pilotfilm-dng = { workspace = true, features = ["writer"] }
+pilotfilm-isobmff = { workspace = true }
