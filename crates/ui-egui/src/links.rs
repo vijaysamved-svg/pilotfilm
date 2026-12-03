@@ -132,18 +132,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn urls_follow_the_deskpilot_scheme() {
-        assert_eq!(APP_PAGE, format!("{WEBSITE}/apps/{APP}"));
-        assert_eq!(GITHUB, format!("https://github.com/storytold/{APP}"));
-        assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
+    fn link_commands_are_known_but_open_nothing() {
+        assert!(ALL.iter().all(|(id, _, _)| id.starts_with("help.")));
         assert_eq!(url_for("help.discord"), Some(DISCORD));
         assert_eq!(url_for("help.nope"), None);
     }
 
     #[test]
     fn links_open_through_the_host_hook() {
-        // #642: on the desktop every link (Help menu, About, Discord button, Import screen) must
-        // reach the host's browser opener; `ctx.open_url` alone is a no-op natively.
+        // DeskPilot Studio: the community and upstream links open nothing; any other address still
+        // reaches the host's browser opener (#642), and a failing opener keeps the address on screen.
         use std::cell::RefCell;
         use std::rc::Rc;
         let opened: Rc<RefCell<Vec<String>>> = Rc::default();
@@ -154,23 +152,23 @@ mod tests {
             Ok(())
         }));
         let ctx = egui::Context::default();
-        for (id, _, url) in ALL {
+        for (id, _, _) in ALL {
             let r = crate::menus::invoke(&mut app, &ctx, id, serde_json::json!({})).unwrap();
-            assert_eq!(r["url"], url, "{id}");
-            assert_eq!(opened.borrow().last().map(String::as_str), Some(url), "{id}");
+            assert_eq!(r["available"], false, "{id}");
         }
         open(&mut app, &ctx, DISCORD);
-        assert_eq!(opened.borrow().last().map(String::as_str), Some(DISCORD));
-        assert_eq!(opened.borrow().len(), ALL.len() + 1);
+        assert!(opened.borrow().is_empty(), "no upstream page opened: {:?}", opened.borrow());
+        const OTHER: &str = "https://example.com/footage-notes";
+        open(&mut app, &ctx, OTHER);
+        assert_eq!(opened.borrow().as_slice(), [OTHER]);
 
         // A failing opener falls back to `ctx.open_url` instead of losing the click.
         app.hooks.open_url = Some(Box::new(|_: &str| Err("no browser".into())));
-        open(&mut app, &ctx, ISSUES);
+        open(&mut app, &ctx, OTHER);
         let fallback: Vec<String> =
             ctx.output(|o| o.commands.iter().filter_map(|c| if let egui::OutputCommand::OpenUrl(u) = c { Some(u.url.clone()) } else { None }).collect());
-        assert_eq!(fallback, [ISSUES]);
-        // ... and keeps the address on screen with the reason until the dialog is closed
-        assert_eq!(app.ui.failed_link, Some(FailedLink { url: ISSUES.into(), error: "no browser".into() }));
+        assert_eq!(fallback, [OTHER]);
+        assert_eq!(app.ui.failed_link, Some(FailedLink { url: OTHER.into(), error: "no browser".into() }));
     }
 
     /// The failed-link dialog shows the address until it is closed, and Copy copies it.
@@ -187,11 +185,12 @@ mod tests {
             out.textures_delta.clear();
             out
         };
-        open(&mut app, &egui::Context::default(), GITHUB);
+        const OTHER: &str = "https://example.com/footage-notes";
+        open(&mut app, &egui::Context::default(), OTHER);
         for _ in 0..3 {
             frame(&mut app, Vec::new());
         }
-        assert!(app.auto.elements.iter().find(|e| e.id == "failedLink.url").is_some_and(|e| e.label == GITHUB), "address shown");
+        assert!(app.auto.elements.iter().find(|e| e.id == "failedLink.url").is_some_and(|e| e.label == OTHER), "address shown");
         let at = |app: &crate::PilotfilmApp, id: &str| {
             app.auto.elements.iter().find(|e| e.id == id).map(|e| egui::pos2(e.rect[0] + e.rect[2] / 2.0, e.rect[1] + e.rect[3] / 2.0)).unwrap()
         };
@@ -207,7 +206,7 @@ mod tests {
             copied
         };
         let copy = at(&app, "failedLink.copy");
-        assert_eq!(click(&mut app, copy), [GITHUB]);
+        assert_eq!(click(&mut app, copy), [OTHER]);
         // other frames (another window in front) don't close it; Close does
         for _ in 0..3 {
             frame(&mut app, Vec::new());
@@ -219,22 +218,17 @@ mod tests {
     }
 
     #[test]
-    fn help_menu_items_say_where_they_go() {
-        // links show just their address; the other Help items say what they do instead
-        for (id, _, url) in ALL {
-            assert_eq!(menu_hint(id).as_deref(), Some(url), "{id}");
-        }
-        assert_eq!(menu_hint("help.pilotfilmHelp").as_deref(), Some(crate::panels::keyboard::HELP_URL));
+    fn help_menu_items_say_what_they_do_and_none_is_a_web_link() {
+        // DeskPilot Studio: the Help menu has no web links; every item says what it does.
         let help_items: Vec<String> = crate::menus::menu_items(&crate::PilotfilmApp::new(pilotfilm_engine::Session::default()))
             .into_iter()
             .filter(|it| it.path.first().map(String::as_str) == Some("Help"))
             .map(|it| it.id)
             .collect();
-        assert!(help_items.len() >= ALL.len() + 3, "{help_items:?}");
+        assert!(!help_items.is_empty());
         for id in &help_items {
             let hint = menu_hint(id).unwrap_or_else(|| panic!("{id} has no hover hint"));
-            let link = url_for(id).is_some() || id == "help.pilotfilmHelp";
-            assert_eq!(hint.starts_with("https://"), link, "{id}: {hint}");
+            assert!(!hint.starts_with("https://"), "{id}: {hint}");
         }
         assert_eq!(menu_hint("edit.undo"), None);
     }

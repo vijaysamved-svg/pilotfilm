@@ -133,7 +133,7 @@ pub const COMMANDS: &[UiCommand] = &[
     uic!("mixer.showHideTracks", "Show/Hide Tracks…", [], None),
     uic!("mixer.meterInputOnly", "Meter Input(s) Only", [], None),
     uic!("graphics.beginTextEditing", "Begin Text Editing for a Graphic Layer", [], Some("Cmd+Alt+'")),
-    uic!("help.pilotfilmHelp", "PilotFilm Help…", ["Help"], Some("F1")),
+    uic!("help.pilotfilmHelp", "PilotFilm Help…", [], Some("F1")), // DeskPilot Studio: no online docs in the menu
     uic!("app.quit", "Quit PilotFilm", [], Some("Cmd+Q")),
 ];
 
@@ -234,8 +234,9 @@ pub fn route(app: &mut PilotfilmApp, ctx: &egui::Context, id: &str, params: &Val
         "mixer.meterInputOnly" => crate::panels::mixer::set_meter_input_only(app, params),
         "graphics.beginTextEditing" => begin_text_editing(app),
         "help.pilotfilmHelp" => {
-            crate::links::open(app, ctx, HELP_URL);
-            Ok(json!({"url": HELP_URL}))
+            // DeskPilot Studio: the online docs are upstream pages, so nothing opens.
+            let _ = (&app, &ctx);
+            Ok(json!({"url": "", "available": false}))
         }
         "app.quit" => {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);

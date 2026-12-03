@@ -250,7 +250,7 @@ mod tests {
 
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
-    fn update_notes_link_reaches_the_desktop_host() {
+    fn deskpilot_build_never_shows_an_update_offer() {
         use std::{cell::RefCell, rc::Rc};
         let opened = Rc::new(RefCell::new(Vec::<String>::new()));
         let record = opened.clone();
@@ -286,12 +286,9 @@ mod tests {
                 _ => None,
             }
         }
-        let at = output.shapes.iter().find_map(|shape| position(&shape.shape, &link)).expect("update notes link");
-        frame(&mut app, vec![egui::Event::PointerMoved(at)]);
-        for pressed in [true, false] {
-            frame(&mut app, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE }]);
-        }
-        assert_eq!(&*opened.borrow(), &[url.to_string()]);
+        // DeskPilot Studio: PilotFilm's updater is off, so even an offered release shows no dialog or link.
+        assert!(output.shapes.iter().find_map(|shape| position(&shape.shape, &link)).is_none(), "no update notes link");
+        assert!(opened.borrow().is_empty());
     }
 
     #[test]
