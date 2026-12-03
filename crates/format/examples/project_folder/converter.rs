@@ -16,7 +16,7 @@ mod paths;
 pub(super) mod revisions;
 
 pub(super) const ROOT: &str = "project.fcmod";
-const FORMAT: &str = "pilotfilm.project-folder";
+const FORMAT: &str = "filmcraft.project-folder";
 const MANIFEST_LIMIT: u64 = 16 << 20;
 const RECORD_LIMIT: usize = 100_000;
 
