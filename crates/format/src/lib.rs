@@ -108,6 +108,12 @@ pub fn encode_with_view(project: &Project, view: Option<&ProjectView>, pretty: b
 }
 
 /// Read a project file (any supported schema).
+/// A format error as the user reads it: the shared format library names its own app, so the
+/// message says PilotFilm instead (DeskPilot Studio).
+pub fn message(e: &FormatError) -> String {
+    e.to_string().replace("FilmCraft", "PilotFilm")
+}
+
 pub fn decode(bytes: &[u8]) -> Result<Loaded, FormatError> {
     if bytes.len() as u64 > MAX_PROJECT_BYTES {
         return Err(FormatError::Corrupt(format!("project file is {} bytes, over the {MAX_PROJECT_BYTES} byte limit", bytes.len())));
@@ -455,7 +461,7 @@ mod tests {
         v["schema_version"] = Value::from(SCHEMA_VERSION + 1);
         let e = decode(&serde_json::to_vec(&v).unwrap()).unwrap_err();
         assert!(matches!(e, FormatError::TooNew { .. }));
-        assert!(e.to_string().contains("newer version of PilotFilm"), "{e}");
+        assert!(message(&e).contains("newer version of PilotFilm"), "{e}");
     }
 
     #[test]

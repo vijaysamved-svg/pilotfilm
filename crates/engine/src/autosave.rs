@@ -633,7 +633,7 @@ pub fn scan_candidates(data_dir: &Path, skip: Option<&Path>) -> Vec<RecoveryCand
 pub fn load_candidate(c: &RecoveryCandidate) -> Result<pilotfilm_format::Loaded, String> {
     let b = pilotfilm_media::reader::read_regular_file_bounded(&c.dir.join(SNAPSHOT), pilotfilm_format::MAX_PROJECT_BYTES)
         .map_err(|e| format!("{}: {e}", c.dir.display()))?;
-    pilotfilm_format::decode(&b).map_err(|e| e.to_string())
+    pilotfilm_format::decode(&b).map_err(|e| pilotfilm_format::message(&e))
 }
 
 pub fn discard_candidate(c: &RecoveryCandidate) -> io::Result<()> {

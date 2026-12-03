@@ -670,7 +670,7 @@ fn new_from_template(s: &mut Session, p: &Value) -> Result<Value> {
         templates_dir(s).map(|d| d.join(format!("{}.fcproj", sanitize(t))).to_string_lossy().to_string()).unwrap_or_else(|| t.to_string())
     };
     let bytes = s.services.read_file_bounded(&path, pilotfilm_format::MAX_PROJECT_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    let mut proj = pilotfilm_format::decode(&bytes).map_err(|e| EngineError::Other(e.to_string()))?.project;
+    let mut proj = pilotfilm_format::decode(&bytes).map_err(|e| EngineError::Other(pilotfilm_format::message(&e)))?.project;
     crate::doc_path::absolutize(&mut proj, Some(&path));
     if s.is_dirty() && !bool_p(p, "force").unwrap_or(false) {
         return Err(EngineError::Other("the project has unsaved changes: save it first, or pass {\"force\": true} to discard them".into()));
