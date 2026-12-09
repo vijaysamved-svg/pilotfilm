@@ -18,8 +18,8 @@ crate-type = ["cdylib", "rlib"]
 pilotfilm-engine = { workspace = true }
 # The host messages (storytold/craft-libs): one contract and one bridge for the web builds.
 # The page command API (storytold/craft-libs#413): the request plumbing behind window.pilotfilm.
-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "a4db799563c9ccd7217e1731ec34c58f6ba57248", version = "0.1.0" }
-craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "a4db799563c9ccd7217e1731ec34c58f6ba57248", version = "0.1.0" }
+craft-web-api = { git = "https://github.com/vijaysamved-svg/pilot-libs", rev = "2a8148c4023f18197573efe1c108d47b8c14ea0f", version = "0.1.0" }
+craft-web-host = { git = "https://github.com/vijaysamved-svg/pilot-libs", rev = "2a8148c4023f18197573efe1c108d47b8c14ea0f", version = "0.1.0" }
 pilotfilm-ui-egui = { workspace = true }
 pilotfilm-media = { workspace = true }
 pilotfilm-codecs = { workspace = true }
