@@ -17,7 +17,7 @@ section: video
 priority: optional
 maintainer: ${PILOTFILM_MAINTAINER}
 vendor: Learning Machines LLC
-homepage: https://github.com/storytold/filmcraft
+homepage: https://github.com/vijaysamved-svg/pilotfilm
 license: MIT OR Apache-2.0
 description: |-
   Open-source, native video editor: edit video, color and sound.

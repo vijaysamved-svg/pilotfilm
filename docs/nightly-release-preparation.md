@@ -1,7 +1,7 @@
 # Windows, Linux and macOS release-ref nightly: source preparation
 
 This is the PilotFilm port of the DeskPilot Nightly kit (PilotPhoto #16335, #16559, #16459), landed on
-top of the Linux packaging work (`storytold/pilotfilm#5225`). The producer and signer are enabled for
+top of the Linux packaging work (`storytold/filmcraft#5225`). The producer and signer are enabled for
 supervised manual dispatch only: there is no schedule, `.github/nightly-signing-policy.json` is
 installed with the five release managers as its only manual actors, and no run has signed or
 published anything yet.

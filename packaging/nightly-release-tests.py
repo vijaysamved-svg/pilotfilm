@@ -252,15 +252,15 @@ class Response:
 class DispatchBoundary(unittest.TestCase):
     def setUp(self):
         # All generated metadata is synthetic, including the presence-only mock token.
-        self.event = {"action": "completed", "repository": {"full_name": "storytold/pilotfilm"},
+        self.event = {"action": "completed", "repository": {"full_name": "vijaysamved-svg/pilotfilm"},
                       "workflow_run": {"id": 71, "run_attempt": 1, "status": "completed",
                                        "conclusion": "success", "event": "schedule",
                                        "path": ".github/workflows/nightly.yml", "head_branch": "main",
-                                       "head_repository": {"full_name": "storytold/pilotfilm"}}}
+                                       "head_repository": {"full_name": "vijaysamved-svg/pilotfilm"}}}
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.event_path = Path(self.temp.name) / "event.json"
-        self.env = {"GITHUB_REPOSITORY": "storytold/pilotfilm", "GITHUB_EVENT_NAME": "workflow_run",
+        self.env = {"GITHUB_REPOSITORY": "vijaysamved-svg/pilotfilm", "GITHUB_EVENT_NAME": "workflow_run",
                     "GITHUB_EVENT_PATH": str(self.event_path), "GH_TOKEN": "synthetic-not-a-token"}
         scripts = inline_scripts(DISPATCHER)
         if len(scripts) != 1:
@@ -295,7 +295,7 @@ class DispatchBoundary(unittest.TestCase):
         opener.return_value.open.assert_called_once()
         request = opener.return_value.open.call_args.args[0]
         self.assertEqual(request.full_url,
-                         "https://api.github.com/repos/storytold/pilotfilm/actions/workflows/nightly-sign.yml/dispatches")
+                         "https://api.github.com/repos/vijaysamved-svg/pilotfilm/actions/workflows/nightly-sign.yml/dispatches")
         self.assertEqual(request.get_method(), "POST")
         self.assertEqual(json.loads(request.data), {"ref": "refs/heads/nightly-signer", "inputs": {
             "producer_run_id": "71", "producer_run_attempt": "1"}})
@@ -546,11 +546,11 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer, dispatcher and signer run only in their exact context, for the reviewed actors."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/pilotfilm' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'vijaysamved-svg/pilotfilm' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-dispatch.yml": "github.repository == 'storytold/pilotfilm' && github.event_name == 'workflow_run'",
-        "nightly-sign.yml": "github.repository == 'storytold/pilotfilm' && github.event_name == 'workflow_dispatch' && "
+        "nightly-dispatch.yml": "github.repository == 'vijaysamved-svg/pilotfilm' && github.event_name == 'workflow_run'",
+        "nightly-sign.yml": "github.repository == 'vijaysamved-svg/pilotfilm' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'",
     }
 
@@ -634,7 +634,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
                     "max_artifact_bytes", "platforms"}
         self.assertEqual(set(self.policy), expected)
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/pilotfilm")
+        self.assertEqual(self.policy["repository"], "vijaysamved-svg/pilotfilm")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
         self.assertIs(type(self.policy["repository_id"]), int)
         self.assertGreater(self.policy["repository_id"], 0)
@@ -671,7 +671,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/pilotfilm", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("vijaysamved-svg/pilotfilm", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)

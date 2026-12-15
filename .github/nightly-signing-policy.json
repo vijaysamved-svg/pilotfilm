@@ -1,6 +1,6 @@
 {
   "schema": "craft-nightly-release-policy/v3",
-  "repository": "storytold/pilotfilm",
+  "repository": "vijaysamved-svg/pilotfilm",
   "repository_id": 1398091865,
   "producer_workflow_id": 430201213,
   "producer_workflow_path": ".github/workflows/nightly.yml",
@@ -20,7 +20,7 @@
   "candidate_policy": {
     "schema": "craft-nightly-candidate-policy/v3",
     "epoch": "pilotfilm-nightly-20261124-sonar-clean",
-    "repository": "storytold/pilotfilm",
+    "repository": "vijaysamved-svg/pilotfilm",
     "branch": "main",
     "required_workflows": [
       {

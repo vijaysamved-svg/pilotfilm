@@ -37,7 +37,7 @@ is a disposition index only; it does not override any section.
 
 | Item | Value |
 |---|---|
-| Repository | `storytold/pilotfilm` |
+| Repository | `vijaysamved-svg/pilotfilm` |
 | Assigned checkout | `/home/codex/work/CraftApps/egui037-migration-20261022/pilotfilm-implementation` |
 | Latest qualified tree | HEAD `4ce159e1cda036bbc972d6d27d125626ff714b98` (2026-10-25; merge of migration `df5f86ae` and main `bfc23840`), with main `a504f3c5adc4cd60d9c1120916cddb50c9b24b86` merged locally but uncommitted; `Cargo.toml` SHA-256 `d544c4368d222e79e34be0c681b3b34f435109903b4f85f1ccc4ff27e35b8efb`; `Cargo.lock` SHA-256 `8ddb2d92ec359928491b47c084501bbecaa9ff708d678156dab99d1cbd24642e` |
 | Planning-snapshot branch HEAD (historical) | `fa550ce2d07bdfee6b1d7b6835e8abc8c6913d00` (2026-10-24; migration work is uncommitted on this base) |

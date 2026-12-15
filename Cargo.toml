@@ -8,7 +8,7 @@ version = "0.21.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/filmcraft"
+repository = "https://github.com/vijaysamved-svg/pilotfilm"
 
 [workspace.dependencies]
 craft-psd = { version = "0.1.0", git = "https://github.com/vijaysamved-svg/pilot-libs", rev = "2a8148c4023f18197573efe1c108d47b8c14ea0f" }
