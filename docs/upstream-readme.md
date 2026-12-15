@@ -55,9 +55,6 @@ logos have been removed; nothing here is made, sponsored or endorsed by the ArtC
 
 <p align="center"><sub><i>Apollo 11 - Tranquility</i>: a three-minute documentary edit of NASA's 1969 launch, landing and moonwalk film, with subtitles from the mission transcript. Every frame in these screenshots comes from public-domain footage, decoded, composited and graded by PilotFilm's own code.</sub></p>
 
-> [!NOTE]
-> **DeskPilot is a community of artists from all walks of life.** Digital, generative, music,
-> games &mdash; if you make things, you're one of us. **[Come say hi on Discord](https://github.com/storytold).**
 
 <p align="center">
   <a href="#edit">Edit</a> ·
@@ -269,7 +266,7 @@ git clone https://github.com/storytold/craft-fonts ../craft-fonts
 CRAFT_FONTS_DIR="$PWD/../craft-fonts" cargo run --release -p pilotfilm
 ```
 
-The control protocol is documented in [docs/control-protocol.md](docs/control-protocol.md). Stuck, or want to show what you made? Ask in [Discord](https://github.com/storytold).
+The control protocol is documented in [docs/control-protocol.md](docs/control-protocol.md).
 
 ## Documentation
 
@@ -306,7 +303,7 @@ The biggest gaps today:
 - **Real-world media and platforms.** Our decoders are bit-exact on conformance streams, but camera and phone files in the wild are less tested. Windows and Linux get far less testing than macOS.
 - **AI features.** Few so far; speech to text is optional and off by default.
 
-Bug reports with real footage are the most useful thing you can send us: [open an issue](https://github.com/storytold/filmcraft/issues) or tell us in [Discord](https://github.com/storytold).
+Bug reports with real footage are the most useful thing you can send us: [open an issue](https://github.com/storytold/filmcraft/issues).
 
 ## Architecture
 
@@ -437,26 +434,6 @@ stand on its own.
 And [**DeskPilot**](https://github.com/storytold) itself, our AI image and video studio for artists who want real control.
 
 <br>
-
-<p align="center">
-  <a href="https://github.com/storytold"></a>
-</p>
-
-<h3 align="center">Come make things with us</h3>
-
-<p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, shoot, draw, cut film,
-  set type, and people still figuring out what they like to make. Share what you're working on,
-  ask for help, tell us what's broken, or tell us what you wish these tools could do.
-  Whatever your medium and however long you've been at it, you're welcome here.
-</p>
-
-<p align="center">
-  <a href="https://github.com/storytold"><b>discord.gg/deskpilot</b></a> ·
-  <a href="https://github.com/storytold">github.com/storytold</a> ·
-  <a href="https://github.com/storytold">The DeskPilot apps</a> ·
-  <a href="https://github.com/storytold/filmcraft">PilotFilm</a>
-</p>
 
 <br>
 

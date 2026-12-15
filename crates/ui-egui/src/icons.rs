@@ -98,8 +98,8 @@ pub enum Icon {
     Undo,
     Redo,
     Bell,
-    /// Community chat (the DeskPilot Discord): a speech bubble with three dots. Our own drawing,
-    /// not the Discord logo.
+    /// Community chat: a speech bubble with three dots. Our own drawing,
+    /// not any service's logo.
     Chat,
     /// Website: a globe.
     Globe,

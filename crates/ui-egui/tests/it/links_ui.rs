@@ -1,4 +1,4 @@
-//! Headless UI test of the community links: Help menu commands, the header Discord button, the
+//! Headless UI test of the community links: Help menu commands, the header, the
 //! About dialog and the Home (Import) screen.
 //!
 //! Set `PILOTFILM_UI_SNAPSHOT_DIR=<dir>` to also render the window offscreen with wgpu and write
@@ -29,14 +29,13 @@ fn deskpilot_build_has_no_community_or_web_links() {
         let menu = d.ok("ui.menu.list", json!({})).to_string();
         assert!(!menu.contains(label), "Help menu must not list {id}");
     }
-    // Header: no Discord button.
-    assert!(d.ids("header.discord").is_empty());
+    // Header: no community button.
     d.snapshot("header");
     // About: no web or community links.
     d.ok("engine.execute", json!({"command": "app.about", "params": {}}));
     d.frames(3);
     let about = d.ids("about.");
-    for id in ["about.discord", "about.website", "about.appPage", "about.github", "about.reportIssue"] {
+    for id in ["about.website", "about.appPage", "about.github", "about.reportIssue"] {
         assert!(!about.iter().any(|a| a == id), "{id} in {about:?}");
     }
     d.snapshot("about");

@@ -179,7 +179,6 @@
 	Insert Frame Hold Segment	Infoga frysbildssegment
 	Install Motion Graphics Template…	Installera rörlig grafik-mall…
 	Interpret Footage…	Tolka material…
-	Join the DeskPilot Discord…	Gå med i DeskPilot på Discord…
 	Keyboard Shortcuts…	Kortkommandon…
 	Label	Etikett
 	Labels…	Etiketter…
@@ -374,7 +373,6 @@
 	Master volume: use the Audio Track Mixer	Huvudvolym: använd ljudspårsmixern
 	Search	Sök
 	Quick Export	Snabbexport
-	Join the DeskPilot Discord (discord.gg/deskpilot)	Gå med i DeskPilot på Discord (discord.gg/deskpilot)
 	Cancel	Avbryt
 	OK	OK
 	Interpret Footage	Tolka material
@@ -418,7 +416,6 @@
 	Delete Empty Caption Tracks	Radera tomma undertextspår
 	Version {version}	Version {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the DeskPilot family.	En icke-linjär videoredigerare i ren Rust, utvecklad enligt clean room-metoden. En del av DeskPilot-familjen.
-	Join the DeskPilot Discord	Gå med i DeskPilot på Discord
 	Source code on GitHub	Källkod på GitHub
 	Report an issue	Rapportera ett problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Typsnitt: Inter, Noto Serif och JetBrains Mono (SIL OFL 1.1).
@@ -459,7 +456,6 @@
 	Bars and Tone	Färgstaplar och ton
 	SMPTE HD bars with 1 kHz reference tone	SMPTE HD-färgstaplar med 1 kHz referenston
 	Community	Gemenskap
-	Join us on Discord	Gå med oss på Discord
 	OMF Export Settings	OMF-exportinställningar
 	AAF Export Settings	AAF-exportinställningar
 	OMF Title:	OMF-titel:

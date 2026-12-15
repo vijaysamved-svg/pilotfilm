@@ -1,13 +1,9 @@
-//! Community and project links (Help menu, About dialog, header Discord button, Home screen).
-//!
-//! PilotFilm is part of the DeskPilot family: the community lives on the DeskPilot Discord, every
-//! app has a page on the DeskPilot website and a public GitHub repository.
+//! Project links (Help menu commands, About dialog, Home screen). In DeskPilot Studio they open
+//! nothing: the app works offline and has no web or community links.
 
 /// The app's short name, used in the website and repository URLs.
 pub const APP: &str = "pilotfilm";
 
-/// The DeskPilot community Discord.
-pub const DISCORD: &str = "https://github.com/storytold";
 /// The DeskPilot website.
 pub const WEBSITE: &str = "https://github.com/storytold";
 /// PilotFilm's page on the DeskPilot website.
@@ -20,8 +16,7 @@ pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob
 pub const ISSUES: &str = "https://github.com/storytold/filmcraft/issues";
 
 /// (command id, label, url) for every link, in menu order.
-pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the DeskPilot Discord…", DISCORD),
+pub const ALL: [(&str, &str, &str); 4] = [
     ("help.website", "DeskPilot Website", WEBSITE),
     ("help.appPage", "PilotFilm on github.com/storytold", APP_PAGE),
     ("help.github", "PilotFilm on GitHub", GITHUB),
@@ -66,8 +61,8 @@ pub fn menu_hint(command: &str) -> Option<String> {
 /// host can't open a browser, a dialog shows the address until it is closed ([`show_failed`]),
 /// so the click is never silently lost: the clipboard can fail too, and egui only logs that.
 pub fn open(app: &mut crate::PilotfilmApp, ctx: &egui::Context, url: &str) {
-    if url.contains("github.com/storytold") || url.contains("discord") {
-        // DeskPilot Studio: no upstream web pages or community links.
+    if url.contains("github.com/storytold") {
+        // DeskPilot Studio: no upstream web pages.
         return;
     }
     if let Some(f) = app.hooks.open_url.as_mut() {
@@ -134,7 +129,7 @@ mod tests {
     #[test]
     fn link_commands_are_known_but_open_nothing() {
         assert!(ALL.iter().all(|(id, _, _)| id.starts_with("help.")));
-        assert_eq!(url_for("help.discord"), Some(DISCORD));
+        assert_eq!(url_for("help.website"), Some(WEBSITE));
         assert_eq!(url_for("help.nope"), None);
     }
 
@@ -156,7 +151,7 @@ mod tests {
             let r = crate::menus::invoke(&mut app, &ctx, id, serde_json::json!({})).unwrap();
             assert_eq!(r["available"], false, "{id}");
         }
-        open(&mut app, &ctx, DISCORD);
+        open(&mut app, &ctx, WEBSITE);
         assert!(opened.borrow().is_empty(), "no upstream page opened: {:?}", opened.borrow());
         const OTHER: &str = "https://example.com/footage-notes";
         open(&mut app, &ctx, OTHER);

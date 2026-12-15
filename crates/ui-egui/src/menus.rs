@@ -162,7 +162,6 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("mode.import", "Import", [], None),
     uic!("mode.edit", "Edit", [], None),
     uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
-    uic!("help.discord", "Join the DeskPilot Discord…", [], None),
     uic!("help.website", "DeskPilot Website", [], None),
     uic!("help.appPage", "PilotFilm on github.com/storytold", [], None),
     uic!("help.github", "PilotFilm on GitHub", [], None),

@@ -461,10 +461,9 @@ fn about(app: &mut PilotfilmApp, ui: &mut egui::Ui) {
     }
 }
 
-/// About ▸ About: version, licence and the DeskPilot community links. Joining the Discord is the
-/// first, accented button.
+/// About ▸ About: version and licence (no web or community links in DeskPilot Studio).
 ///
-/// Automation ids: `about.discord`, `about.website`, `about.appPage`, `about.github`,
+/// Automation ids: `about.website`, `about.appPage`, `about.github`,
 /// `about.reportIssue`.
 fn about_tab(app: &mut PilotfilmApp, ui: &mut egui::Ui) {
     use crate::icons::{self, Icon};
