@@ -31,17 +31,15 @@ use catalog::Catalog;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
+    // "ja" and "zh-cn" were Japanese and Chinese interfaces, no longer offered: a saved one is English.
     #[default]
+    #[serde(alias = "ja", alias = "zh-cn")]
     En,
-    Ja,
     Es,
     /// Persisted as `pt-br` (the blanket `rename_all` would produce `ptbr`).
     #[serde(rename = "pt-br")]
     PtBr,
     Uk,
-    /// Simplified Chinese, persisted as `zh-cn`.
-    #[serde(rename = "zh-cn")]
-    ZhCn,
     De,
     Ru,
     Fr,
@@ -60,11 +58,9 @@ pub enum Language {
     Tr,
 }
 
-static JAPANESE: OnceLock<Catalog> = OnceLock::new();
 static SPANISH: OnceLock<Catalog> = OnceLock::new();
 static PORTUGUESE: OnceLock<Catalog> = OnceLock::new();
 static UKRAINIAN: OnceLock<Catalog> = OnceLock::new();
-static CHINESE: OnceLock<Catalog> = OnceLock::new();
 static GERMAN: OnceLock<Catalog> = OnceLock::new();
 static RUSSIAN: OnceLock<Catalog> = OnceLock::new();
 static FRENCH: OnceLock<Catalog> = OnceLock::new();
@@ -78,13 +74,11 @@ static SWEDISH: OnceLock<Catalog> = OnceLock::new();
 static TURKISH: OnceLock<Catalog> = OnceLock::new();
 
 impl Language {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 15] = [
         Self::En,
-        Self::Ja,
         Self::Es,
         Self::PtBr,
         Self::Uk,
-        Self::ZhCn,
         Self::De,
         Self::Ru,
         Self::Fr,
@@ -99,15 +93,13 @@ impl Language {
     ];
 
     /// BCP 47 tag for AccessKit and the web IME's hidden input. Keep the persisted spelling
-    /// (`pt-br`, `zh-cn`) out of the protocol-facing value.
+    /// (`pt-br`) out of the protocol-facing value.
     pub fn bcp47(self) -> &'static str {
         match self {
             Self::En => "en",
-            Self::Ja => "ja",
             Self::Es => "es",
             Self::PtBr => "pt-BR",
             Self::Uk => "uk",
-            Self::ZhCn => "zh-CN",
             Self::De => "de",
             Self::Ru => "ru",
             Self::Fr => "fr",
@@ -125,11 +117,9 @@ impl Language {
     pub fn name(self) -> &'static str {
         match self {
             Self::En => "English",
-            Self::Ja => "日本語",
             Self::Es => "Español",
             Self::PtBr => "Português (Brasil)",
             Self::Uk => "Українська",
-            Self::ZhCn => "简体中文",
             Self::De => "Deutsch",
             Self::Ru => "Русский",
             Self::Fr => "Français",
@@ -147,11 +137,9 @@ impl Language {
     pub fn parse(code: &str) -> Option<Self> {
         match code {
             "en" => Some(Self::En),
-            "ja" => Some(Self::Ja),
             "es" => Some(Self::Es),
             "pt-br" => Some(Self::PtBr),
             "uk" => Some(Self::Uk),
-            "zh-cn" => Some(Self::ZhCn),
             "de" => Some(Self::De),
             "ru" => Some(Self::Ru),
             "fr" => Some(Self::Fr),
@@ -173,13 +161,10 @@ impl Language {
     /// any German (`de-AT`, `de_CH.UTF-8`…) gets the German one and any French (`fr-CA`, `fr_BE.UTF-8`…)
     /// the French one; any Indonesian (`id-ID`, `id_ID.UTF-8`, and the legacy `in-ID` that older Java
     /// and Android runtimes report) the Indonesian one; any Italian (`it-IT`, `it-CH`, `it_IT.UTF-8`…)
-    /// the Italian one; any Bosnian (`bs-BA`, `bs_BA.UTF-8`, `bs-Latn-BA`…) the Bosnian one; any Swedish (`sv-SE`, `sv-FI`, `sv_SE.UTF-8`…) the Swedish one; any Turkish (`tr`, `tr-TR`, `tr_TR.UTF-8`…) the Turkish one. Chinese gets the Simplified catalog
-    /// only for Simplified locales (`zh`, `zh-CN`, `zh-SG`, `zh-Hans…`); Traditional ones (`zh-TW`,
-    /// `zh-HK`, `zh-MO`, `zh-Hant…`) are skipped.
+    /// the Italian one; any Bosnian (`bs-BA`, `bs_BA.UTF-8`, `bs-Latn-BA`…) the Bosnian one; any Swedish (`sv-SE`, `sv-FI`, `sv_SE.UTF-8`…) the Swedish one; any Turkish (`tr`, `tr-TR`, `tr_TR.UTF-8`…) the Turkish one.
     pub fn from_locales(tags: &[String]) -> Self {
-        const PRIMARY: [(&str, Language); 17] = [
+        const PRIMARY: [(&str, Language); 16] = [
             ("en", Language::En),
-            ("ja", Language::Ja),
             ("es", Language::Es),
             ("pt", Language::PtBr),
             ("uk", Language::Uk),
@@ -198,15 +183,7 @@ impl Language {
         ];
         tags.iter()
             .find_map(|tag| {
-                let mut parts = tag.split(['-', '_', '.', '@']);
-                let primary = parts.next().unwrap_or_default();
-                if primary.eq_ignore_ascii_case("zh") {
-                    // the subtag after `zh` (a script or a region), if any; `.UTF-8` / `@x` end it
-                    let rest = tag.get(primary.len()..).unwrap_or_default();
-                    let sub = if rest.starts_with(['-', '_']) { parts.next().unwrap_or_default() } else { "" };
-                    let simplified = sub.is_empty() || ["cn", "sg", "hans"].iter().any(|s| sub.eq_ignore_ascii_case(s));
-                    return simplified.then_some(Language::ZhCn);
-                }
+                let primary = tag.split(['-', '_', '.', '@']).next().unwrap_or_default();
                 PRIMARY.iter().find(|(code, _)| primary.eq_ignore_ascii_case(code)).map(|(_, l)| *l)
             })
             .unwrap_or_default()
@@ -216,11 +193,9 @@ impl Language {
     pub fn code(self) -> &'static str {
         match self {
             Self::En => "en",
-            Self::Ja => "ja",
             Self::Es => "es",
             Self::PtBr => "pt-br",
             Self::Uk => "uk",
-            Self::ZhCn => "zh-cn",
             Self::De => "de",
             Self::Ru => "ru",
             Self::Fr => "fr",
@@ -239,11 +214,9 @@ impl Language {
     fn catalog(self) -> Option<&'static Catalog> {
         match self {
             Self::En => None,
-            Self::Ja => Some(JAPANESE.get_or_init(|| Catalog::parse(include_str!("i18n/ja.tsv")))),
             Self::Es => Some(SPANISH.get_or_init(|| Catalog::parse(include_str!("i18n/es.tsv")))),
             Self::PtBr => Some(PORTUGUESE.get_or_init(|| Catalog::parse(include_str!("i18n/pt-br.tsv")))),
             Self::Uk => Some(UKRAINIAN.get_or_init(|| Catalog::parse(include_str!("i18n/uk.tsv")))),
-            Self::ZhCn => Some(CHINESE.get_or_init(|| Catalog::parse(include_str!("i18n/zh-cn.tsv")))),
             Self::De => Some(GERMAN.get_or_init(|| Catalog::parse(include_str!("i18n/de.tsv")))),
             Self::Ru => Some(RUSSIAN.get_or_init(|| Catalog::parse(include_str!("i18n/ru.tsv")))),
             Self::Fr => Some(FRENCH.get_or_init(|| Catalog::parse(include_str!("i18n/fr.tsv")))),
@@ -495,12 +468,11 @@ mod tests;
 mod bcp47_tests {
     use super::Language;
 
-    /// Protocol-facing BCP 47 tags use `pt-BR`/`zh-CN`; every tag is non-empty ASCII.
+    /// Protocol-facing BCP 47 tags use `pt-BR`; every tag is non-empty ASCII.
     #[test]
     fn accesskit_tags_use_protocol_spelling() {
         assert_eq!(Language::En.bcp47(), "en");
         assert_eq!(Language::PtBr.bcp47(), "pt-BR");
-        assert_eq!(Language::ZhCn.bcp47(), "zh-CN");
         for language in Language::ALL {
             let tag = language.bcp47();
             assert!(!tag.is_empty() && tag.is_ascii(), "{tag:?}");
@@ -520,7 +492,6 @@ mod feature_name_tests {
             ("fr", include_str!("i18n/fr.tsv")),
             ("id", include_str!("i18n/id.tsv")),
             ("it", include_str!("i18n/it.tsv")),
-            ("ja", include_str!("i18n/ja.tsv")),
             ("ko", include_str!("i18n/ko.tsv")),
             ("pl", include_str!("i18n/pl.tsv")),
             ("pt-br", include_str!("i18n/pt-br.tsv")),
@@ -528,7 +499,6 @@ mod feature_name_tests {
             ("sv", include_str!("i18n/sv.tsv")),
             ("tr", include_str!("i18n/tr.tsv")),
             ("uk", include_str!("i18n/uk.tsv")),
-            ("zh-cn", include_str!("i18n/zh-cn.tsv")),
         ];
         for (language, catalog) in catalogs {
             let (entries, errors) = super::catalog::parse_entries(catalog);

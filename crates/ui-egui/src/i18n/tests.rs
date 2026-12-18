@@ -4,11 +4,9 @@ use super::*;
 fn catalog_text(l: Language) -> Option<&'static str> {
     match l {
         Language::En => None,
-        Language::Ja => Some(include_str!("ja.tsv")),
         Language::Es => Some(include_str!("es.tsv")),
         Language::PtBr => Some(include_str!("pt-br.tsv")),
         Language::Uk => Some(include_str!("uk.tsv")),
-        Language::ZhCn => Some(include_str!("zh-cn.tsv")),
         Language::De => Some(include_str!("de.tsv")),
         Language::Ru => Some(include_str!("ru.tsv")),
         Language::Fr => Some(include_str!("fr.tsv")),
@@ -84,7 +82,6 @@ fn unknown_strings_pass_through_and_languages_round_trip() {
     for (l, name) in [
         (Language::PtBr, "Português (Brasil)"),
         (Language::Uk, "Українська"),
-        (Language::ZhCn, "简体中文"),
         (Language::De, "Deutsch"),
         (Language::Ru, "Русский"),
         (Language::Fr, "Français"),
@@ -195,33 +192,23 @@ fn missing_translations_report() {
     }
 }
 
-/// Chinese switches and persists like the other languages when a Chinese face is available,
-/// and is refused (the interface stays as it was) without one.
+/// The Japanese and Chinese interfaces are no longer offered: their menu items are gone, and a
+/// saved choice of either starts in English.
 #[test]
-fn chinese_switches_and_persists_or_is_refused_without_a_font() {
+fn japanese_and_chinese_interfaces_are_not_offered() {
     let mut app = crate::PilotfilmApp::new(pilotfilm_engine::Session::default());
     let ctx = egui::Context::default();
-    let r = crate::menus::invoke(&mut app, &ctx, "app.language.chinese", serde_json::json!({}));
-    if !chinese_font_available() {
-        assert!(r.is_err(), "{r:?}");
-        assert_eq!(app.ui.language, Language::En);
-        assert_eq!(app.session.prefs.general.interface_language, "system");
-        // a saved Chinese preference falls back to English at startup
-        app.session.execute("prefs.set", serde_json::json!({"key": "general.interfaceLanguage", "value": "zh-cn"})).unwrap();
-        app.apply_prefs(&ctx);
-        assert_eq!(app.ui.language, Language::En);
-        set_current(Language::En);
-        return;
+    for id in ["app.language.japanese", "app.language.chinese"] {
+        assert!(!crate::menus::menu_items(&app).iter().any(|it| it.id == id), "{id}");
     }
-    assert_eq!(r.unwrap(), serde_json::json!("zh-cn"));
-    assert_eq!(app.ui.language, Language::ZhCn);
-    assert_eq!(app.session.prefs.general.interface_language, "zh-cn");
-    assert!(crate::menus::menu_items(&app).iter().any(|it| it.id == "app.language.chinese" && it.checked == Some(true)));
-    let prefs = serde_json::to_string(&app.session.prefs).unwrap();
-    let mut restarted = pilotfilm_engine::Session::default();
-    restarted.prefs = serde_json::from_str(&prefs).unwrap();
-    assert_eq!(crate::PilotfilmApp::new(restarted).ui.language, Language::ZhCn);
-    crate::menus::invoke(&mut app, &ctx, "app.language.english", serde_json::json!({})).unwrap();
+    for code in ["ja", "zh-cn"] {
+        assert_eq!(Language::parse(code), None);
+        assert_eq!(serde_json::from_str::<Language>(&format!("\"{code}\"")).unwrap(), Language::En);
+        // a settings file saved by an earlier version
+        app.session.prefs.general.interface_language = code.into();
+        app.apply_prefs(&ctx);
+        assert_eq!(app.ui.language, Language::En, "{code}");
+    }
     set_current(Language::En);
 }
 
@@ -528,12 +515,6 @@ fn switch_and_check(app: &mut App, ctx: &egui::Context, name: &str, lang: Langua
 fn language_commands_switch_and_persist_without_a_document() {
     let mut app = App::new(pilotfilm_engine::Session::default());
     let ctx = egui::Context::default();
-    // Japanese needs an installed font (see `japanese_needs_an_installed_font`); skip that step without one
-    if craft_japanese_font() || system_japanese_font().is_some() {
-        switch(&mut app, &ctx, "app.language.japanese");
-        assert_eq!(app.ui.language, Language::Ja);
-        assert_ui_persists(&app, Language::Ja, "ja");
-    }
     switch(&mut app, &ctx, "app.language.spanish");
     assert_eq!(app.ui.language, Language::Es);
     assert_restart_keeps(&app, Language::Es);
@@ -572,19 +553,16 @@ fn system_language_follows_the_preferred_locales() {
     assert_eq!(l(&["es_ES.UTF-8"]), Language::Es);
     assert_eq!(l(&["es-419"]), Language::Es);
     assert_eq!(l(&["ES"]), Language::Es);
-    assert_eq!(l(&["ja-JP"]), Language::Ja);
     assert_eq!(l(&["pt-BR"]), Language::PtBr);
     for tag in ["uk", "uk-UA", "uk_UA.UTF-8", "UK-ua"] {
         assert_eq!(l(&[tag]), Language::Uk);
     }
     assert_eq!(l(&["pt_PT.UTF-8@euro"]), Language::PtBr);
-    for tag in ["zh", "zh-CN", "zh_CN.UTF-8", "zh-Hans", "zh-Hans-CN", "zh-SG", "ZH-cn", "zh.UTF-8"] {
-        assert_eq!(l(&[tag]), Language::ZhCn, "{tag}");
+    // Japanese and Chinese have no interface: they are skipped for the next preferred language.
+    for tag in ["ja-JP", "zh", "zh-CN", "zh_CN.UTF-8", "zh-Hans", "zh-TW", "zh-Hant-TW"] {
+        assert_eq!(l(&[tag]), Language::En, "{tag}");
     }
-    for tag in ["zh-TW", "zh_TW.UTF-8", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW"] {
-        assert_eq!(l(&[tag]), Language::En, "{tag}: Traditional Chinese has no catalog");
-    }
-    assert_eq!(l(&["zh-TW", "ja-JP"]), Language::Ja);
+    assert_eq!(l(&["zh-TW", "ja-JP", "es-ES"]), Language::Es);
 }
 
 #[test]
@@ -668,7 +646,7 @@ fn system_language_preference_uses_the_host_languages() {
     app.apply_prefs(&ctx);
     assert_eq!((app.ui.language, app.session.prefs.general.interface_language.as_str()), (Language::En, "en"));
     let asked_before = asked.get();
-    app.session.execute("prefs.set", serde_json::json!({"key": "general.interfaceLanguage", "value": "ja"})).unwrap();
+    app.session.execute("prefs.set", serde_json::json!({"key": "general.interfaceLanguage", "value": "de"})).unwrap();
     app.apply_prefs(&ctx);
     assert_eq!(asked.get(), asked_before, "an explicit language does not ask the system");
     app.session.execute("prefs.set", serde_json::json!({"key": "general.interfaceLanguage", "value": "system"})).unwrap();
@@ -766,50 +744,6 @@ fn czech_renders_with_bundled_fonts() {
     let alphabet = "ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž„“‚‘’";
     let letters = entries.iter().flat_map(|(_, _, cs)| cs.chars()).filter(|ch| ch.is_alphabetic());
     assert_bundled_fonts_cover(alphabet.chars().chain(Language::Cs.name().chars()).chain(letters));
-}
-
-#[test]
-fn japanese_needs_an_installed_font() {
-    let mut app = crate::PilotfilmApp::new(pilotfilm_engine::Session::default());
-    let ctx = egui::Context::default();
-    crate::theme::install(&ctx, &crate::theme::Tokens::for_kind(crate::theme::ThemeKind::default()));
-    let r = crate::menus::invoke(&mut app, &ctx, "app.language.japanese", serde_json::json!({}));
-    let craft = craft_japanese_font();
-    if !craft && system_japanese_font().is_none() {
-        // no craft-fonts and no system font: refused, and the interface stays English
-        assert!(r.is_err(), "{r:?}");
-        assert_eq!(app.ui.language, Language::En);
-        return;
-    }
-    assert!(r.is_ok(), "{r:?}");
-    let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
-    output.textures_delta.clear();
-    ctx.fonts_mut(|fonts| {
-        // every theme family falls back to the craft-fonts (when built with them; no system
-        // font is added then) or to the system Japanese font. Installed right-to-left faces
-        // (`rtl::install`) come after every other fallback by design, so they are left out.
-        for family in crate::theme::font_families() {
-            let mut stack = fonts.definitions().families.get(&family).cloned().unwrap_or_default();
-            stack.retain(|n| !crate::rtl::is_system_face(n));
-            stack.retain(|n| n != crate::cjk::KOREAN_FACE && n != "system-chinese");
-            if craft {
-                assert!(stack.last().is_some_and(|n| n.starts_with("craft:")), "{family:?}: {stack:?}");
-                assert!(!stack.iter().any(|n| n == JAPANESE_FONT), "{family:?}: {stack:?}");
-            } else {
-                assert_eq!(stack.last().map(String::as_str), Some(JAPANESE_FONT), "{family:?}: {stack:?}");
-            }
-        }
-        // and the glyphs resolve. (Only families whose replacement-box face is another font:
-        // egui's `has_glyph` reports false for any character served by the face it also uses
-        // for the replacement box, which in the Inter-only "medium"/"semibold" stacks is the
-        // Japanese font itself.)
-        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-            let font = egui::FontId::new(13.0, family);
-            for ch in JAPANESE_SAMPLE.chars() {
-                assert!(fonts.has_glyph(&font, ch), "missing {ch} in {font:?}");
-            }
-        }
-    });
 }
 
 /// Edit ▸ Language and Settings ▸ Interface Language list the same languages in the same order.

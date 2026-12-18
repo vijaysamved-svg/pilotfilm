@@ -42,8 +42,6 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
     uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
     uic!("app.language.ukrainian", "Українська", ["Edit", "Language"], None),
-    uic!("app.language.japanese", "日本語", ["Edit", "Language"], None),
-    uic!("app.language.chinese", "简体中文", ["Edit", "Language"], None),
     uic!("app.language.korean", "한국어", ["Edit", "Language"], None),
     uic!("source.playback.toggle", "Source Play/Stop", [], None),
     uic!("source.playback.play", "Play Source", [], None),
@@ -309,11 +307,9 @@ pub fn invoke_command(app: &mut PilotfilmApp, ctx: &egui::Context, id: &str, mut
     if matches!(
         id,
         "app.language.english"
-            | "app.language.japanese"
             | "app.language.spanish"
             | "app.language.portuguese"
             | "app.language.ukrainian"
-            | "app.language.chinese"
             | "app.language.german"
             | "app.language.russian"
             | "app.language.french"
@@ -326,24 +322,14 @@ pub fn invoke_command(app: &mut PilotfilmApp, ctx: &egui::Context, id: &str, mut
             | "app.language.swedish"
             | "app.language.turkish"
     ) {
-        // Japanese needs the craft-fonts (built with CRAFT_FONTS_DIR) or a font installed on the system
-        if id == "app.language.japanese" && !crate::i18n::install_japanese_font(ctx) {
-            return Err("no Japanese font is installed on this system (for example Noto Sans CJK JP); the interface stays in English".into());
-        }
-        // Chinese needs the Chinese fallback theme::install adds (craft-fonts or a system face)
-        if id == "app.language.chinese" && !crate::i18n::chinese_font_available() {
-            return Err("no Chinese font is installed on this system (for example Noto Sans CJK SC or Microsoft YaHei); the interface stays in English".into());
-        }
         // Korean needs an installed Hangul font (none is bundled; see cjk.rs)
         if id == "app.language.korean" && !crate::i18n::korean_font_available() {
             return Err("no Korean font is installed on this system (for example Malgun Gothic or Noto Sans CJK KR); the interface stays in English".into());
         }
         let language = match id {
-            "app.language.japanese" => crate::i18n::Language::Ja,
             "app.language.spanish" => crate::i18n::Language::Es,
             "app.language.portuguese" => crate::i18n::Language::PtBr,
             "app.language.ukrainian" => crate::i18n::Language::Uk,
-            "app.language.chinese" => crate::i18n::Language::ZhCn,
             "app.language.german" => crate::i18n::Language::De,
             "app.language.russian" => crate::i18n::Language::Ru,
             "app.language.french" => crate::i18n::Language::Fr,
@@ -1093,11 +1079,9 @@ pub fn menu_items(app: &PilotfilmApp) -> Vec<MenuItem> {
         match it.id.as_str() {
             "source.insert" | "source.overwrite" if crate::panels::script::example_visible(app) => it.enabled = false,
             "app.language.english" => it.checked = Some(app.ui.language == crate::i18n::Language::En),
-            "app.language.japanese" => it.checked = Some(app.ui.language == crate::i18n::Language::Ja),
             "app.language.spanish" => it.checked = Some(app.ui.language == crate::i18n::Language::Es),
             "app.language.portuguese" => it.checked = Some(app.ui.language == crate::i18n::Language::PtBr),
             "app.language.ukrainian" => it.checked = Some(app.ui.language == crate::i18n::Language::Uk),
-            "app.language.chinese" => it.checked = Some(app.ui.language == crate::i18n::Language::ZhCn),
             "app.language.german" => it.checked = Some(app.ui.language == crate::i18n::Language::De),
             "app.language.russian" => it.checked = Some(app.ui.language == crate::i18n::Language::Ru),
             "app.language.french" => it.checked = Some(app.ui.language == crate::i18n::Language::Fr),

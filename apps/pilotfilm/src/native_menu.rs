@@ -166,16 +166,12 @@ pub fn install(app: &PilotfilmApp, ctx: egui::Context) -> (Receiver<String>, Men
     let mut shown_language = app.ui.language;
     let update: MenuUpdater = Box::new(move |items: &[Item]| {
         let checked = |id: &str| items.iter().any(|it| it.id == id && it.checked == Some(true));
-        let language = if checked("app.language.japanese") {
-            pilotfilm_ui_egui::i18n::Language::Ja
-        } else if checked("app.language.spanish") {
+        let language = if checked("app.language.spanish") {
             pilotfilm_ui_egui::i18n::Language::Es
         } else if checked("app.language.portuguese") {
             pilotfilm_ui_egui::i18n::Language::PtBr
         } else if checked("app.language.ukrainian") {
             pilotfilm_ui_egui::i18n::Language::Uk
-        } else if checked("app.language.chinese") {
-            pilotfilm_ui_egui::i18n::Language::ZhCn
         } else if checked("app.language.german") {
             pilotfilm_ui_egui::i18n::Language::De
         } else if checked("app.language.russian") {
