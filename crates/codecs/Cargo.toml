@@ -21,7 +21,7 @@ pilotfilm-isobmff = { workspace = true }
 pilotfilm-matroska = { workspace = true }
 craft-media = { workspace = true, features = ["avi", "mpegts", "mxf", "ogg"] }
 pilotfilm-bitstream = { workspace = true }
-craft-jpeg = { git = "https://github.com/vijaysamved-svg/pilot-libs", rev = "2a8148c4023f18197573efe1c108d47b8c14ea0f" }
+craft-jpeg = { git = "https://github.com/vijaysamved-svg/pilot-libs", rev = "6bdb5c922d0d22db31e8b14760f8b579f9a1887a" }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
