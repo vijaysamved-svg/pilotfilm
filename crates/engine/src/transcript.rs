@@ -67,14 +67,13 @@ pub(crate) fn can_transcribe(s: &Session) -> std::result::Result<(), String> {
     if s.transcriber.is_some() || speech_available() { Ok(()) } else { Err(NO_SPEECH.into()) }
 }
 
-/// `transcript.downloadModel` can run: built with `speech-download` (#98).
+/// `transcript.downloadModel` never runs: this build works offline and downloads nothing.
 fn can_download(_: &Session) -> std::result::Result<(), String> {
-    if cfg!(feature = "speech-download") {
-        Ok(())
-    } else {
-        Err("model downloads are not available in this build (built without the `speech-download` feature)".into())
-    }
+    Err(OFFLINE_MODELS.into())
 }
+
+/// Why speech models can't be downloaded.
+const OFFLINE_MODELS: &str = "model downloads are not available: this build works offline. Put the model files in the models folder yourself";
 
 /// The media item behind a project item (subclips resolve to their parent).
 fn media_item(s: &Session, item: ItemId) -> Option<ItemId> {
@@ -445,22 +444,12 @@ fn models(_: &mut Session, _: &Value) -> Result<Value> {
     }))
 }
 
-/// Download a catalogue model into `<data dir>/models` (feature `speech-download`). Hosts show
+/// Downloading a catalogue model: refused, as this build works offline. Hosts show
 /// the size, source and licence (`transcript.models`) and ask before running this.
 fn download_model(_: &mut Session, p: &Value) -> Result<Value> {
     let id = str_p(p, "model").unwrap_or(pilotfilm_speech::models::DEFAULT_MODEL);
-    let m = pilotfilm_speech::models::find(id).ok_or_else(|| speech_err(SpeechError::UnknownModel(id.into())))?;
-    let dir = models_dir().ok_or_else(|| EngineError::Other("no data directory for speech models".into()))?;
-    #[cfg(feature = "speech-download")]
-    {
-        pilotfilm_speech::models::download(&dir, m, &mut |_, _, _| true).map_err(speech_err)?;
-        Ok(json!({"model": m.id, "dir": pilotfilm_speech::models::model_dir(&dir, m).to_string_lossy()}))
-    }
-    #[cfg(not(feature = "speech-download"))]
-    {
-        let _ = (m, dir);
-        Err(EngineError::Other("model downloads are not available in this build (built without the `speech-download` feature)".into()))
-    }
+    pilotfilm_speech::models::find(id).ok_or_else(|| speech_err(SpeechError::UnknownModel(id.into())))?;
+    Err(EngineError::Other(OFFLINE_MODELS.into()))
 }
 
 pub fn commands() -> Vec<CommandSpec> {

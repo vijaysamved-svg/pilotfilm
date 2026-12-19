@@ -13,10 +13,8 @@ workspace = true
 default = []
 # Speech-to-text with Whisper (candle, CPU). Off by default and in wasm builds.
 whisper = ["pilotfilm-speech/whisper"]
-# Speech-model downloads over HTTPS.
-speech-download = ["pilotfilm-speech/download"]
-# Natural voices for Text to Speech: Kokoro-82M on candle (CPU) and their download.
-neural-voices = ["pilotfilm-tts/kokoro", "speech-download"]
+# Natural voices for Text to Speech: Kokoro-82M on candle (CPU), from files already installed.
+neural-voices = ["pilotfilm-tts/kokoro"]
 
 [dependencies]
 pilotfilm-time = { workspace = true }

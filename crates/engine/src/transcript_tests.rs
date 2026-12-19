@@ -170,7 +170,6 @@ fn generate_without_a_transcriber() {
         assert!(!s.is_enabled("sequence.transcribe"), "Transcribe Sequence follows transcript.generate");
         let e = s.execute("transcript.generate", json!({"items": [item.0]})).unwrap_err().to_string();
         assert!(e.contains("whisper") && e.contains("not available"), "{e}");
-        #[cfg(not(feature = "speech-download"))]
         assert!(s.execute("transcript.downloadModel", json!({})).unwrap_err().to_string().contains("not available"));
     }
     // defaults to the media of the open sequence's audio clips

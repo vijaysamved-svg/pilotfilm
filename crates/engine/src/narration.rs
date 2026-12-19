@@ -482,23 +482,8 @@ fn download_voices(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"job": id, "installed": false}))
 }
 
-#[cfg(feature = "neural-voices")]
-fn download_package(dir: &std::path::Path, prog: &pilotfilm_export::Progress) -> std::result::Result<(), String> {
-    use std::sync::atomic::Ordering;
-    let files: Vec<pilotfilm_speech::models::ModelFile> =
-        tts::catalog::FILES.iter().map(|f| pilotfilm_speech::models::ModelFile { name: f.name, url: f.url, sha256: f.sha256, size: f.size }).collect();
-    let mut progress = |done: u64, total: u64, file: &str| {
-        prog.done.store(done, Ordering::Relaxed);
-        prog.total.store(total, Ordering::Relaxed);
-        *prog.status.lock().unwrap_or_else(PoisonError::into_inner) = format!("Downloading {file}");
-        !prog.cancel.load(Ordering::Relaxed)
-    };
-    pilotfilm_speech::models::download_files(&tts::catalog::package_dir(dir), &files, &mut progress).map_err(|e| e.to_string())
-}
-
-#[cfg(not(feature = "neural-voices"))]
 fn download_package(_: &std::path::Path, _: &pilotfilm_export::Progress) -> std::result::Result<(), String> {
-    Err("natural voices are not available in this build".into())
+    Err("natural voices can't be downloaded: this build works offline. Put the voice files in the voices folder yourself".into())
 }
 
 fn spec(
